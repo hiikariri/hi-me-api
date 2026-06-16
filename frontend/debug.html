@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HI-ME EHR - Debug Login</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .debug-section {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .form-group {
+            margin: 15px 0;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        button {
+            background: #2563eb;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+        }
+        button:hover {
+            background: #1d4ed8;
+        }
+        .result {
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 4px;
+            white-space: pre-wrap;
+            font-family: monospace;
+        }
+        .success {
+            background: #d1fae5;
+            border: 1px solid #10b981;
+            color: #065f46;
+        }
+        .error {
+            background: #fef2f2;
+            border: 1px solid #ef4444;
+            color: #991b1b;
+        }
+        .info {
+            background: #e0f2fe;
+            border: 1px solid #06b6d4;
+            color: #0e7490;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔧 HI-ME EHR Debug Tool</h1>
+    
+    <div class="debug-section">
+        <h2>1. API Health Check</h2>
+        <button onclick="testHealthCheck()">Test API Connection</button>
+        <div id="health-result" class="result" style="display: none;"></div>
+    </div>
+
+    <div class="debug-section">
+        <h2>2. Admin Login Test</h2>
+        <div class="form-group">
+            <label for="admin-username">Username:</label>
+            <input type="text" id="admin-username" value="admin" placeholder="Enter admin username">
+        </div>
+        <div class="form-group">
+            <label for="admin-password">Password:</label>
+            <input type="password" id="admin-password" value="admin123" placeholder="Enter admin password">
+        </div>
+        <button onclick="testAdminLogin()">Test Admin Login</button>
+        <div id="admin-result" class="result" style="display: none;"></div>
+    </div>
+
+    <div class="debug-section">
+        <h2>3. Patient Login Test</h2>
+        <div class="form-group">
+            <label for="patient-code">Patient Code:</label>
+            <input type="text" id="patient-code" value="PAT001" placeholder="Enter patient code">
+        </div>
+        <div class="form-group">
+            <label for="patient-password">Password:</label>
+            <input type="password" id="patient-password" value="patient123" placeholder="Enter patient password">
+        </div>
+        <button onclick="testPatientLogin()">Test Patient Login</button>
+        <div id="patient-result" class="result" style="display: none;"></div>
+    </div>
+
+    <div class="debug-section">
+        <h2>4. Current Status</h2>
+        <button onclick="checkCurrentStatus()">Check Auth Status</button>
+        <button onclick="clearStorage()">Clear Local Storage</button>
+        <div id="status-result" class="result" style="display: none;"></div>
+    </div>
+
+    <script>
+        // Basic API functions for debugging
+        const API_BASE = '/api';
+
+        function showResult(elementId, message, type = 'info') {
+            const element = document.getElementById(elementId);
+            element.style.display = 'block';
+            element.className = `result ${type}`;
+            element.textContent = message;
+        }
+
+        async function testHealthCheck() {
+            try {
+                console.log('Testing health check...');
+                const response = await fetch(`${API_BASE}/health`);
+                const data = await response.json();
+                
+                showResult('health-result', 
+                    `✅ API Health Check Successful!\n\nResponse: ${JSON.stringify(data, null, 2)}\nStatus: ${response.status}`, 
+                    'success'
+                );
+            } catch (error) {
+                console.error('Health check failed:', error);
+                showResult('health-result', 
+                    `❌ API Health Check Failed!\n\nError: ${error.message}\n\nPossible causes:\n- API server not running\n- CORS issues\n- Network problems`, 
+                    'error'
+                );
+            }
+        }
+
+        async function testAdminLogin() {
+            const username = document.getElementById('admin-username').value;
+            const password = document.getElementById('admin-password').value;
+
+            if (!username || !password) {
+                showResult('admin-result', '❌ Please enter both username and password', 'error');
+                return;
+            }
+
+            try {
+                console.log('Testing admin login...');
+                const response = await fetch(`${API_BASE}/auth/admin/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ username, password })
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    showResult('admin-result', 
+                        `✅ Admin Login Successful!\n\nUser: ${data.user.admin_username}\nRole: ${data.role}\nToken: ${data.access_token.substring(0, 50)}...`, 
+                        'success'
+                    );
+                    
+                    // Store in localStorage for testing
+                    localStorage.setItem('access_token', data.access_token);
+                    localStorage.setItem('user_role', data.role);
+                    localStorage.setItem('current_user', JSON.stringify(data.user));
+                } else {
+                    showResult('admin-result', 
+                        `❌ Admin Login Failed!\n\nStatus: ${response.status}\nError: ${data.error || 'Unknown error'}`, 
+                        'error'
+                    );
+                }
+            } catch (error) {
+                console.error('Admin login failed:', error);
+                showResult('admin-result', 
+                    `❌ Admin Login Error!\n\nError: ${error.message}`, 
+                    'error'
+                );
+            }
+        }
+
+        async function testPatientLogin() {
+            const patient_code = document.getElementById('patient-code').value;
+            const password = document.getElementById('patient-password').value;
+
+            if (!patient_code || !password) {
+                showResult('patient-result', '❌ Please enter both patient code and password', 'error');
+                return;
+            }
+
+            try {
+                console.log('Testing patient login...');
+                const response = await fetch(`${API_BASE}/auth/patient/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ patient_code, password })
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    showResult('patient-result', 
+                        `✅ Patient Login Successful!\n\nPatient: ${data.user.full_name}\nCode: ${data.user.patient_code}\nRole: ${data.role}\nToken: ${data.access_token.substring(0, 50)}...`, 
+                        'success'
+                    );
+                    
+                    // Store in localStorage for testing
+                    localStorage.setItem('access_token', data.access_token);
+                    localStorage.setItem('user_role', data.role);
+                    localStorage.setItem('current_user', JSON.stringify(data.user));
+                } else {
+                    showResult('patient-result', 
+                        `❌ Patient Login Failed!\n\nStatus: ${response.status}\nError: ${data.error || 'Unknown error'}`, 
+                        'error'
+                    );
+                }
+            } catch (error) {
+                console.error('Patient login failed:', error);
+                showResult('patient-result', 
+                    `❌ Patient Login Error!\n\nError: ${error.message}`, 
+                    'error'
+                );
+            }
+        }
+
+        function checkCurrentStatus() {
+            const token = localStorage.getItem('access_token');
+            const role = localStorage.getItem('user_role');
+            const user = localStorage.getItem('current_user');
+
+            let status = '📊 Current Authentication Status:\n\n';
+            
+            if (token) {
+                status += `✅ Token: ${token.substring(0, 50)}...\n`;
+                status += `✅ Role: ${role}\n`;
+                status += `✅ User: ${user}\n\n`;
+                status += `You are currently logged in as ${role}`;
+            } else {
+                status += '❌ No authentication token found\n';
+                status += '❌ User is not logged in';
+            }
+
+            showResult('status-result', status, token ? 'success' : 'info');
+        }
+
+        function clearStorage() {
+            localStorage.clear();
+            showResult('status-result', '🗑️ Local storage cleared!\nAll authentication data removed.', 'info');
+        }
+
+        // Auto-run health check on page load
+        window.addEventListener('load', function() {
+            setTimeout(testHealthCheck, 500);
+        });
+    </script>
+</body>
+</html>

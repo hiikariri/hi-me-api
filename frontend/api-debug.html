@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HI-ME EHR - API Debug</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-result { margin: 10px 0; padding: 10px; border-radius: 5px; }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+        .info { background: #d1ecf1; color: #0c5460; }
+        button { background: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; margin: 5px; }
+        pre { background: #f8f9fa; padding: 10px; border-radius: 5px; overflow-x: auto; }
+        #results { max-height: 600px; overflow-y: auto; border: 1px solid #ddd; padding: 10px; }
+    </style>
+</head>
+<body>
+    <h1>HI-ME EHR API Debug</h1>
+    
+    <button onclick="testAPI()">Test API</button>
+    <button onclick="testDatabase()">Test Database</button>
+    <button onclick="fixBookingCodes()">Fix Booking Codes</button>
+    <button onclick="testAdminLogin()">Test Admin Login</button>
+    <button onclick="testDashboard()">Test Dashboard</button>
+    <button onclick="clearStorage()">Clear Storage</button>
+    <button onclick="seedData()">Seed Sample Data</button>
+    
+    <div id="results"></div>
+
+    <script src="js/api-client.js"></script>
+    <script>
+        const results = document.getElementById('results');
+        
+        function log(message, type = 'info') {
+            const div = document.createElement('div');
+            div.className = `test-result ${type}`;
+            div.innerHTML = `<strong>${new Date().toLocaleTimeString()}</strong>: ${message}`;
+            results.appendChild(div);
+            results.scrollTop = results.scrollHeight;
+        }
+        
+        async function testAPI() {
+            log('Testing API connection...', 'info');
+            try {
+                const response = await fetch('/api/health');
+                if (response.ok) {
+                    const data = await response.json();
+                    log(`✅ API Health Check: ${JSON.stringify(data)}`, 'success');
+                } else {
+                    log(`❌ API Health Check failed: ${response.status} - ${response.statusText}`, 'error');
+                }
+            } catch (error) {
+                log(`❌ API connection error: ${error.message}`, 'error');
+            }
+        }
+        
+        async function testDatabase() {
+            log('Testing database connection...', 'info');
+            try {
+                const response = await fetch('/api/test/db');
+                if (response.ok) {
+                    const data = await response.json();
+                    log(`✅ Database Status: ${data.status}`, 'success');
+                    log(`📊 Data Counts - Patients: ${data.counts.patients}, Admins: ${data.counts.admins}, Bookings: ${data.counts.bookings}, Screenings: ${data.counts.screenings}`, 'info');
+                    
+                    if (data.counts.admins === 0) {
+                        log('⚠️ No admin accounts found - click "Seed Sample Data"', 'error');
+                    }
+                    
+                    if (data.counts.bookings_without_codes > 0) {
+                        log(`⚠️ ${data.counts.bookings_without_codes} bookings without codes - click "Fix Booking Codes"`, 'error');
+                    }
+                } else {
+                    const errorData = await response.json();
+                    log(`❌ Database test failed: ${errorData.error}`, 'error');
+                }
+            } catch (error) {
+                log(`❌ Database connection error: ${error.message}`, 'error');
+            }
+        }
+        
+        async function fixBookingCodes() {
+            log('Fixing booking codes...', 'info');
+            try {
+                const response = await fetch('/api/test/fix-booking-codes');
+                if (response.ok) {
+                    const data = await response.json();
+                    log(`✅ ${data.message}`, 'success');
+                } else {
+                    const errorData = await response.json();
+                    log(`❌ Fix booking codes failed: ${errorData.error}`, 'error');
+                }
+            } catch (error) {
+                log(`❌ Fix booking codes error: ${error.message}`, 'error');
+            }
+        }
+        
+        async function testAdminLogin() {
+            log('Testing admin login...', 'info');
+            try {
+                const result = await apiClient.adminLogin('admin', 'admin123');
+                log(`✅ Admin login successful: User: ${result.user.admin_username}`, 'success');
+            } catch (error) {
+                log(`❌ Admin login failed: ${error.message}`, 'error');
+                log('ℹ️ Make sure you have seeded sample data first', 'info');
+            }
+        }
+        
+        async function testDashboard() {
+            log('Testing dashboard data loading...', 'info');
+            try {
+                const dashboard = await apiClient.getAdminDashboard();
+                log(`✅ Dashboard totals - Patients: ${dashboard.totals.patients}, Bookings: ${dashboard.totals.bookings}, Screenings: ${dashboard.totals.screenings}`, 'success');
+            } catch (error) {
+                log(`❌ Dashboard loading failed: ${error.message}`, 'error');
+                log('ℹ️ Make sure you are logged in as admin first', 'info');
+            }
+        }
+        
+        async function seedData() {
+            log('Seeding sample data...', 'info');
+            try {
+                // First create admin
+                const adminResponse = await fetch('/api/auth/admin/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        admin_username: 'admin',
+                        password: 'admin123',
+                        email_address: 'admin@hime.com'
+                    })
+                });
+                
+                if (adminResponse.ok || adminResponse.status === 409) {
+                    log('✅ Admin account ready', 'success');
+                }
+                
+                // Create sample patients
+                for (let i = 1; i <= 3; i++) {
+                    const patientResponse = await fetch('/api/auth/patient/register', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            password: 'patient123',
+                            email_address: `patient${i}@example.com`,
+                            full_name: `Patient ${i}`,
+                            phone_number: `123456789${i}`,
+                            sex: i % 2 === 0 ? 'Female' : 'Male'
+                        })
+                    });
+                    
+                    if (patientResponse.ok) {
+                        const patientData = await patientResponse.json();
+                        log(`✅ Created patient: ${patientData.patient_code}`, 'success');
+                    }
+                }
+                
+                log('✅ Sample data seeding completed', 'success');
+            } catch (error) {
+                log(`❌ Seeding failed: ${error.message}`, 'error');
+            }
+        }
+        
+        function clearStorage() {
+            localStorage.clear();
+            log('🗑️ Local storage cleared', 'info');
+        }
+        
+        // Auto-test on page load
+        window.addEventListener('DOMContentLoaded', function() {
+            log('🚀 API Debug page loaded', 'info');
+            testAPI();
+        });
+    </script>
+</body>
+</html>

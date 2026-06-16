@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HI-ME EHR - Admin Dashboard</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="dashboard-page">
+    <!-- Navigation Header -->
+    <nav class="navbar">
+        <div class="nav-brand">
+            <img src="Logo_simbol.png" alt="HI-ME Logo Symbol" class="logo-symbol">
+            <img src="Logo_text.png" alt="HI-ME Text" class="logo-text">
+        </div>
+        <div class="nav-user">
+            <span class="user-info">
+                <i class="fas fa-user-shield"></i>
+                <span id="admin-name">Admin</span>
+            </span>
+            <button id="logout-btn" class="logout-btn">
+                <i class="fas fa-sign-out-alt"></i>
+                Logout
+            </button>
+        </div>
+    </nav>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <ul class="sidebar-menu">
+            <li class="menu-item active" data-section="dashboard">
+                <i class="fas fa-chart-line"></i>
+                <span>Dashboard</span>
+            </li>
+            <li class="menu-item" data-section="patients">
+                <i class="fas fa-users"></i>
+                <span>Patients</span>
+            </li>
+            <li class="menu-item" data-section="appointments">
+                <i class="fas fa-calendar-alt"></i>
+                <span>Appointments</span>
+            </li>
+            <li class="menu-item" data-section="screenings">
+                <i class="fas fa-stethoscope"></i>
+                <span>Health Screenings</span>
+            </li>
+            <li class="menu-item" data-section="reports">
+                <i class="fas fa-file-medical-alt"></i>
+                <span>Reports</span>
+            </li>
+        </ul>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Dashboard Section -->
+        <section id="dashboard-section" class="content-section active">
+            <div class="section-header">
+                <h1>Admin Dashboard</h1>
+                <p>Hospital Overview and Statistics</p>
+            </div>
+
+            <!-- Statistics Cards -->
+            <div class="stats-grid">
+                <div class="stat-card patients">
+                    <div class="stat-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="total-patients">0</h3>
+                        <p>Total Patients</p>
+                    </div>
+                </div>
+                <div class="stat-card appointments">
+                    <div class="stat-icon">
+                        <i class="fas fa-calendar-check"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="total-appointments">0</h3>
+                        <p>Total Appointments</p>
+                    </div>
+                </div>
+                <div class="stat-card screenings">
+                    <div class="stat-icon">
+                        <i class="fas fa-heartbeat"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="total-screenings">0</h3>
+                        <p>Health Screenings</p>
+                    </div>
+                </div>
+                <div class="stat-card today">
+                    <div class="stat-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="today-appointments">0</h3>
+                        <p>Today's Appointments</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Section -->
+            <div class="charts-grid">
+                <div class="chart-container">
+                    <h3>Appointment Status Distribution</h3>
+                    <canvas id="appointmentStatusChart"></canvas>
+                </div>
+                <div class="chart-container">
+                    <h3>Health Statistics Overview</h3>
+                    <canvas id="healthStatsChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Recent Activities -->
+            <div class="recent-activities">
+                <h3>Recent Activities</h3>
+                <div class="activity-tabs">
+                    <button class="activity-tab active" data-activity="patients">Recent Patients</button>
+                    <button class="activity-tab" data-activity="appointments">Recent Appointments</button>
+                    <button class="activity-tab" data-activity="screenings">Recent Screenings</button>
+                </div>
+                <div id="recent-activities-content" class="activities-content">
+                    <!-- Dynamic content will be loaded here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Patients Section -->
+        <section id="patients-section" class="content-section">
+            <div class="section-header">
+                <h1>Patient Management</h1>
+                <div class="section-actions">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="patient-search" placeholder="Search patients...">
+                    </div>
+                    <button id="add-patient-btn" class="btn btn-primary">
+                        <i class="fas fa-plus"></i>
+                        Add Patient
+                    </button>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table id="patients-table" class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Patient Code</th>
+                            <th>Full Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Last Visit</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="patients-table-body">
+                        <!-- Dynamic content -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="pagination">
+                <button id="prev-page" class="btn btn-secondary">Previous</button>
+                <span id="page-info">Page 1 of 1</span>
+                <button id="next-page" class="btn btn-secondary">Next</button>
+            </div>
+        </section>
+
+        <!-- Appointments Section -->
+        <section id="appointments-section" class="content-section">
+            <div class="section-header">
+                <h1>Appointments Management</h1>
+                <div class="section-actions">
+                    <select id="appointment-status-filter">
+                        <option value="">All Status</option>
+                        <option value="Scheduled">Scheduled</option>
+                        <option value="Confirmed">Confirmed</option>
+                        <option value="Completed">Completed</option>
+                        <option value="Cancelled">Cancelled</option>
+                    </select>
+                    <input type="date" id="appointment-date-filter">
+                    <button id="create-appointment-btn" class="btn btn-primary">
+                        <i class="fas fa-plus"></i>
+                        New Appointment
+                    </button>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table id="appointments-table" class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Queue</th>
+                            <th>Patient</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="appointments-table-body">
+                        <!-- Dynamic content -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Screenings Section -->
+        <section id="screenings-section" class="content-section">
+            <div class="section-header">
+                <h1>Health Screenings</h1>
+                <div class="section-actions">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="screening-search" placeholder="Search by patient name...">
+                    </div>
+                    <select id="screening-date-filter">
+                        <option value="">All Dates</option>
+                        <option value="today">Today</option>
+                        <option value="week">This Week</option>
+                        <option value="month">This Month</option>
+                    </select>
+                    <button id="screening-stats-btn" class="btn btn-secondary">
+                        <i class="fas fa-chart-bar"></i>
+                        View Statistics
+                    </button>
+                </div>
+            </div>
+
+            <!-- Screening Statistics Summary -->
+            <div class="screening-stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-clipboard-list"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="total-screenings-count">0</h3>
+                        <p>Total Screenings</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-calendar-day"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="today-screenings-count">0</h3>
+                        <p>Today's Screenings</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-user-md"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="patients-screened-count">0</h3>
+                        <p>Patients Screened</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table id="screenings-table" class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Date & Time</th>
+                            <th>Patient</th>
+                            <th>Height</th>
+                            <th>Weight</th>
+                            <th>Temperature</th>
+                            <th>Heart Rate</th>
+                            <th>Respiratory Rate</th>
+                            <th>SpO2</th>
+                            <th>Blood Pressure (mmHg)</th>
+                            <th>Blood Glucose (mg/dL)</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="screenings-table-body">
+                        <!-- Dynamic content -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="pagination">
+                <button id="screenings-prev-page" class="btn btn-secondary">Previous</button>
+                <span id="screenings-page-info">Page 1 of 1</span>
+                <button id="screenings-next-page" class="btn btn-secondary">Next</button>
+            </div>
+        </section>
+
+        <!-- Reports Section -->
+        <section id="reports-section" class="content-section">
+            <div class="section-header">
+                <h1>Reports & Analytics</h1>
+                <div class="section-actions">
+                    <button id="generate-report-btn" class="btn btn-primary">
+                        <i class="fas fa-file-export"></i>
+                        Generate Report
+                    </button>
+                </div>
+            </div>
+
+            <div class="reports-grid">
+                <div class="report-card">
+                    <h3>Daily Summary</h3>
+                    <div id="daily-report-content">
+                        <!-- Dynamic content -->
+                    </div>
+                </div>
+                <div class="report-card">
+                    <h3>Health Trends</h3>
+                    <canvas id="healthTrendsChart"></canvas>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modals -->
+    <div id="patient-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="patient-modal-title">Patient Details</h2>
+                <span class="close">&times;</span>
+            </div>
+            <div id="patient-modal-body">
+                <!-- Dynamic content -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Appointment Modal -->
+    <div id="edit-appointment-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Edit Appointment</h2>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="edit-appointment-form">
+                    <div class="form-group">
+                        <label for="edit-patient-name">Patient:</label>
+                        <input type="text" id="edit-patient-name" readonly>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="edit-booking-code">Booking Code:</label>
+                        <input type="text" id="edit-booking-code" readonly>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="edit-booking-date">Appointment Date:</label>
+                        <input type="date" id="edit-booking-date" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="edit-booking-status">Status:</label>
+                        <select id="edit-booking-status" required>
+                            <option value="Scheduled">Scheduled</option>
+                            <option value="Confirmed">Confirmed</option>
+                            <option value="Cancelled">Cancelled</option>
+                            <option value="Completed">Completed</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="edit-queue-number">Queue Number:</label>
+                        <input type="number" id="edit-queue-number" min="1" readonly>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary" onclick="closeEditAppointmentModal()">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Update Appointment</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Patient Modal -->
+    <div id="edit-patient-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Edit Patient</h2>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="edit-patient-form">
+                    <div class="form-group">
+                        <label for="edit-patient-code">Patient Code:</label>
+                        <input type="text" id="edit-patient-code" readonly>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="edit-patient-name">Full Name:</label>
+                        <input type="text" id="edit-patient-name" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="edit-patient-email">Email Address:</label>
+                        <input type="email" id="edit-patient-email" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="edit-patient-phone">Phone Number:</label>
+                        <input type="tel" id="edit-patient-phone">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="edit-patient-dob">Date of Birth:</label>
+                        <input type="date" id="edit-patient-dob">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="edit-patient-gender">Gender:</label>
+                        <select id="edit-patient-gender">
+                            <option value="">Select Gender</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="edit-patient-address">Address:</label>
+                        <textarea id="edit-patient-address" rows="3"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="edit-emergency-contact">Emergency Contact:</label>
+                        <input type="text" id="edit-emergency-contact">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="edit-emergency-phone">Emergency Phone:</label>
+                        <input type="tel" id="edit-emergency-phone">
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary" onclick="closeEditPatientModal()">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Update Patient</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Screening Details Modal -->
+    <div id="screening-modal" class="modal">
+        <div class="modal-content wide-modal">
+            <div class="modal-header">
+                <h2 id="screening-modal-title">Screening Details</h2>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body" id="screening-modal-body">
+                <!-- Dynamic content -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="loading-overlay hidden">
+        <div class="spinner"></div>
+        <p>Loading...</p>
+    </div>
+
+    <script src="js/api-client.js"></script>
+    <script src="js/admin-dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HI-ME EHR - Login</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="login-page">
+    <div class="login-container">
+        <div class="login-header">
+            <div class="logo">
+                <img src="Logo_simbol.png" alt="HI-ME Logo Symbol" class="logo-symbol">
+                <img src="Logo_text.png" alt="HI-ME Text" class="logo-text">
+            </div>
+            <p class="subtitle">Electronic Health Record System</p>
+        </div>
+
+        <div class="login-tabs">
+            <button class="tab-btn active" data-tab="admin">
+                <i class="fas fa-user-shield"></i>
+                Admin Login
+            </button>
+            <button class="tab-btn" data-tab="patient">
+                <i class="fas fa-user"></i>
+                Patient Login
+            </button>
+        </div>
+
+        <!-- Admin Login Form -->
+        <div id="admin-login" class="login-form active">
+            <form id="admin-login-form">
+                <div class="form-group">
+                    <label for="admin-username">
+                        <i class="fas fa-user"></i>
+                        Username
+                    </label>
+                    <input type="text" id="admin-username" name="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="admin-password">
+                        <i class="fas fa-lock"></i>
+                        Password
+                    </label>
+                    <input type="password" id="admin-password" name="password" required>
+                </div>
+                <button type="submit" class="login-btn admin-btn">
+                    <i class="fas fa-sign-in-alt"></i>
+                    Login as Admin
+                </button>
+            </form>
+        </div>
+
+        <!-- Patient Login Form -->
+        <div id="patient-login" class="login-form">
+            <form id="patient-login-form">
+                <div class="form-group">
+                    <label for="patient-code">
+                        <i class="fas fa-id-card"></i>
+                        Patient Code
+                    </label>
+                    <input type="text" id="patient-code" name="patient_code" placeholder="PAT001" required>
+                </div>
+                <div class="form-group">
+                    <label for="patient-password">
+                        <i class="fas fa-lock"></i>
+                        Password
+                    </label>
+                    <input type="password" id="patient-password" name="password" required>
+                </div>
+                <button type="submit" class="login-btn patient-btn">
+                    <i class="fas fa-sign-in-alt"></i>
+                    Login as Patient
+                </button>
+            </form>
+        </div>
+
+        <!-- Registration Section -->
+        <div class="register-section">
+            <p>Need an account? <a href="#" id="show-register">Register here</a></p>
+        </div>
+
+        <!-- Registration Modal -->
+        <div id="register-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Patient Registration</h2>
+                    <span class="close">&times;</span>
+                </div>
+                <form id="patient-register-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="reg-email">Email Address</label>
+                            <input type="email" id="reg-email" name="email_address" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="reg-full-name">Full Name</label>
+                            <input type="text" id="reg-full-name" name="full_name" required>
+                        </div>
+                    </div>
+                    <div class="registration-info">
+                        <p><i class="fas fa-info-circle"></i> Your Patient Code and Booking Code will be automatically generated after registration</p>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="reg-password">Password</label>
+                            <input type="password" id="reg-password" name="password" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="reg-phone">Phone Number</label>
+                            <input type="tel" id="reg-phone" name="phone_number">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="reg-address">Home Address</label>
+                        <textarea id="reg-address" name="home_address" rows="2"></textarea>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="reg-dob">Date of Birth</label>
+                            <input type="date" id="reg-dob" name="date_of_birth">
+                        </div>
+                        <div class="form-group">
+                            <label for="reg-sex">Sex</label>
+                            <select id="reg-sex" name="sex">
+                                <option value="">Select...</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="reg-pob">Place of Birth</label>
+                            <input type="text" id="reg-pob" name="place_of_birth">
+                        </div>
+                        <div class="form-group">
+                            <label for="reg-nik">NIK Number</label>
+                            <input type="text" id="reg-nik" name="nik_number">
+                        </div>
+                    </div>
+                    <button type="submit" class="register-btn">
+                        <i class="fas fa-user-plus"></i>
+                        Register Patient
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Loading and Error States -->
+        <div id="loading" class="loading hidden">
+            <div class="spinner"></div>
+            <p>Authenticating...</p>
+        </div>
+
+        <div id="error-message" class="error-message hidden">
+            <i class="fas fa-exclamation-triangle"></i>
+            <span id="error-text"></span>
+        </div>
+    </div>
+
+    <script src="js/api-client.js"></script>
+    <script src="js/auth.js"></script>
+</body>
+</html>
