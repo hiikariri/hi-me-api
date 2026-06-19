@@ -41,8 +41,8 @@ def create_app(config_name='development'):
     
     # Enable CORS for all domains and all routes
     CORS(app, 
-         origins=["http://localhost:8913", "http://127.0.0.1:8913", "http://localhost:8913", 
-                 "http://10.28.20.65:8913", "http://192.168.1.1:8913", "http://192.168.1.2:8913", "*"],
+         origins=["http://localhost:8913", "http://127.0.0.1:8913",
+                 "http://10.28.20.45:8913"],
          allow_headers=["Content-Type", "Authorization", "X-Device-ID", "User-Agent"],
          methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"])
     
